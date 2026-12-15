@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-type="service">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="service" />
+    <meta name="description" content="Selected cover artwork and graphic design by Egor Kerro." />
+    <meta name="theme-color" content="#000000" />
+    <title>Egor Kerro — Selected Work</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="site-shell work-page">
+      <header class="topbar content-width">
+        <a class="topbar-email" href="mailto:designerkerro@gmail.com">designerkerro@gmail.com</a>
+        <a class="wordmark" href="index.html" aria-label="Egor Kerro, home">Egor Kerro</a>
+        <nav class="topnav" aria-label="Main navigation">
+          <a href="about.html">about</a>
+        </nav>
+      </header>
+
+      <section class="work-intro content-width" aria-labelledby="page-title">
+        <p class="eyebrow">Portfolio / 2026</p>
+        <h1 id="page-title" data-enter>let’s work<span>!</span></h1>
+        <div class="work-controls">
+          <nav class="filters" aria-label="Filter projects">
+            <button type="button" data-filter="covers">Covers</button>
+            <button type="button" data-filter="tour-posters">Tour posters</button>
+            <button type="button" data-filter="all" class="is-active" aria-pressed="true">All</button>
+            <button type="button" data-filter="logos">Logos</button>
+            <button type="button" data-filter="merch">Merch design</button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="portfolio content-width" aria-label="Selected design projects">
+        <div class="project-grid" id="project-grid"></div>
+        <p class="empty-state" id="empty-state" hidden>More work in this category soon.</p>
+      </section>
+
+      <footer class="site-footer content-width">
+        <a href="mailto:designerkerro@gmail.com">Have a project in mind? <span>Let’s talk ↗</span></a>
+        <span>© Egor Kerro 2026</span>
+      </footer>
+    </main>
+
+    <dialog class="project-viewer" id="project-viewer" aria-label="Project preview">
+      <button class="viewer-close" type="button" aria-label="Close project preview">×</button>
+      <button class="viewer-arrow viewer-prev" type="button" aria-label="Previous project">←</button>
+      <figure>
+        <img id="viewer-image" src="" alt="" />
+        <figcaption><span id="viewer-title"></span><span id="viewer-kind"></span></figcaption>
+      </figure>
+      <button class="viewer-arrow viewer-next" type="button" aria-label="Next project">→</button>
+    </dialog>
+  </body>
+</html>
