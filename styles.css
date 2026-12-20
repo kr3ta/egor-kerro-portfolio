@@ -384,9 +384,23 @@ h1 {
   transform: translateY(-50%);
   width: 40px;
   height: 44px;
-  font: 26px/1 Arial,sans-serif;
 }
+.viewer-arrow { padding: 0; }
+.step svg, .viewer-arrow svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viewer-arrow svg { width: 22px; height: 22px; }
+.back svg, .viewer-prev svg { transform: rotate(180deg); }
 .step::before {
+  inset: 0;
+  margin: auto;
   content: "";
   position: absolute;
   z-index: -1;

@@ -56,8 +56,8 @@ if (grid) {
         <span><span class="project-title">${project.title}</span><span class="project-category">${project.artist}</span></span>
         <span class="project-index">${String(index+1).padStart(2,"0")}</span>
       </div>`}
-      ${multi ? `<button class="step back" aria-label="Previous slide">‹</button>
-        <button class="step forward" aria-label="Next slide">›</button>
+      ${multi ? `<button class="step back" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg></button>
+        <button class="step forward" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg></button>
         <div class="dots">${files.map((_,i)=>`<button aria-label="Slide ${i+1}"></button>`).join("")}</div>` : ""}`;
     host.classList.toggle("multi",multi);
     const strip = host.querySelector(".strip");
