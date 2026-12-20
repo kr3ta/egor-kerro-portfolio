@@ -1,4 +1,12 @@
 const projects = [
+  { title: "Лужники 2026", artist: "Ваня Дмитриенко", slides: ["luzhniki-1","luzhniki-2","luzhniki-3","luzhniki-4"], kind: "Merch design", filters: ["merch"] },
+  { title: "Лужники", artist: "Ваня Дмитриенко", slides: ["poster"], kind: "Poster", filters: ["posters"] },
+  { title: "Take You", artist: "Ostaprod", slides: ["take-you"], kind: "Cover artwork", filters: ["covers"] },
+  { title: "Unused", artist: "Yanix", slides: ["yanix-1","yanix-2","yanix-3"], kind: "Merch design", filters: ["merch"] },
+  { title: "След", artist: "Ваня Дмитриенко", slides: ["sled"], kind: "Merch design", filters: ["merch"] },
+  { title: "Arman Tsarukyan", artist: "Unofficial", slides: ["arman"], kind: "Merch design", filters: ["merch"] },
+  { title: "Unofficial", artist: "Merch design", slides: ["unofficial"], kind: "Merch design", filters: ["merch"] },
+  { title: "Lamanche Payments", artist: "Merch design", slides: ["lamanche"], kind: "Merch design", filters: ["merch"] },
   { title: "Недоступна", artist: "Ваня Дмитриенко", image: "work-01.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "DND", artist: "Lameek", image: "work-02.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Лето", artist: "Забей Лерочка", image: "work-03.jpg", kind: "Cover artwork", filters: ["covers"] },
@@ -23,38 +31,100 @@ if (grid) {
   const filterButtons = [...document.querySelectorAll("[data-filter]")];
   const emptyState = document.querySelector("#empty-state");
   const viewer = document.querySelector("#project-viewer");
-  const viewerImage = document.querySelector("#viewer-image");
+  const gallery = document.querySelector("#viewer-gallery");
   const viewerTitle = document.querySelector("#viewer-title");
   const viewerKind = document.querySelector("#viewer-kind");
   let visibleProjects = projects;
   let activeIndex = 0;
 
-  function render(filter = "all") {
-    visibleProjects = filter === "all" ? projects : projects.filter((project) => project.filters.includes(filter));
-    grid.innerHTML = visibleProjects.map((project, index) => `
-      <a class="project-card" href="assets/work/${project.image}" data-project-index="${index}" aria-label="View ${project.title} by ${project.artist}">
-        <span class="project-image">
-          <img src="assets/work/${project.image}" alt="${project.artist} — ${project.title} cover artwork" loading="${index < 6 ? "eager" : "lazy"}" />
-          <span class="project-meta">
-            <span><span class="project-title">${project.title}</span><span class="project-category">${project.artist}</span></span>
-            <span class="project-index">${String(index + 1).padStart(2, "0")}</span>
-          </span>
-        </span>
-      </a>
-    `).join("");
+  let opener;
+  const positions = new Map();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-    emptyState.hidden = visibleProjects.length > 0;
-    grid.hidden = visibleProjects.length === 0;
+  function mount(host, project, index, modal = false) {
+    const files = project.slides?.map(name => name + ".jpg") || [project.image];
+    const label = project.title + " · " + project.artist;
+    const multi = files.length > 1;
+    host.innerHTML = `
+      <div class="strip">
+        ${files.map((file,i) => `
+          <a href="assets/work/${file}" aria-label="View ${label}, ${i+1} of ${files.length}">
+            <img src="assets/work/${file}" alt="${label} — ${project.kind}, ${i+1}" loading="${modal || index < 6 ? "eager" : "lazy"}" draggable="false">
+          </a>`).join("")}
+      </div>
+      ${modal ? "" : `<div class="project-meta">
+        <span><span class="project-title">${project.title}</span><span class="project-category">${project.artist}</span></span>
+        <span class="project-index">${String(index+1).padStart(2,"0")}</span>
+      </div>`}
+      ${multi ? `<button class="step back" aria-label="Previous slide">‹</button>
+        <button class="step forward" aria-label="Next slide">›</button>
+        <div class="dots">${files.map((_,i)=>`<button aria-label="Slide ${i+1}"></button>`).join("")}</div>` : ""}`;
+    host.classList.toggle("multi",multi);
+    const strip = host.querySelector(".strip");
+    if (modal) {
+      for (const slide of strip.children) slide.removeAttribute("href");
+    }
+    const dots = [...host.querySelectorAll(".dots button")];
+    let current = positions.get(project) || 0;
+    function mark(i) {
+      current = i;
+      positions.set(project,i);
+      dots.forEach((dot,j)=>dot.setAttribute("aria-pressed",String(j===i)));
+      [...strip.children].forEach((a,j)=>a.tabIndex = i===j && !modal ? 0 : -1);
+    }
+    function go(i, instant=false) {
+      mark((i+files.length)%files.length);
+      strip.scrollTo({left:current*strip.clientWidth,behavior:instant || reduced.matches ? "instant" : "smooth"});
+    }
+    go(current,true);
+    if (multi) {
+      strip.onscroll = () => {
+        if (strip.clientWidth) mark(Math.max(0,Math.min(files.length-1,Math.round(strip.scrollLeft/strip.clientWidth))));
+      };
+      dots.forEach((dot,i)=>dot.onclick=()=>go(i));
+      host.querySelector(".back").onclick=()=>go(current-1);
+      host.querySelector(".forward").onclick=()=>go(current+1);
+    }
+    host.onkeydown = e => {
+      if (!multi || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      go(current+(e.key==="ArrowLeft"?-1:1));
+      if (e.target.closest("a")) strip.children[current].focus({preventScroll:true});
+    };
+    if (!modal) {
+      host.onclick = e => {
+        const link=e.target.closest("a");
+        if (!link || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        opener=host;
+        viewer.showModal();
+        showProject(index);
+        viewer.classList.add("shown");
+      };
+      host.sync = () => go(positions.get(project),true);
+    }
+  }
+
+  function render(filter = "all") {
+    visibleProjects = filter === "all" ? projects : projects.filter(p => p.filters.includes(filter));
+    grid.replaceChildren();
+    grid.hidden = !visibleProjects.length;
+    emptyState.hidden = !!visibleProjects.length;
+    visibleProjects.forEach((project,index)=>{
+      const card=document.createElement("article");
+      card.className="project-card project-image";
+      grid.append(card);
+      mount(card,project,index);
+    });
   }
 
   function showProject(index) {
-    if (!visibleProjects.length) return;
-    activeIndex = (index + visibleProjects.length) % visibleProjects.length;
-    const project = visibleProjects[activeIndex];
-    viewerImage.src = `assets/work/${project.image}`;
-    viewerImage.alt = `${project.artist} — ${project.title} cover artwork`;
-    viewerTitle.textContent = `${project.artist} — ${project.title}`;
-    viewerKind.textContent = project.kind;
+    activeIndex=(index+visibleProjects.length)%visibleProjects.length;
+    const project=visibleProjects[activeIndex];
+    mount(gallery,project,activeIndex,true);
+    viewerTitle.textContent=project.artist+" — "+project.title;
+    viewerKind.textContent=project.kind;
   }
 
   filterButtons.forEach((button) => {
@@ -68,24 +138,23 @@ if (grid) {
     });
   });
 
-  grid.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-project-index]");
-    if (!card) return;
-    event.preventDefault();
-    showProject(Number(card.dataset.projectIndex));
-    viewer.showModal();
-  });
-
-  document.querySelector(".viewer-close").addEventListener("click", () => viewer.close());
-  document.querySelector(".viewer-prev").addEventListener("click", () => showProject(activeIndex - 1));
-  document.querySelector(".viewer-next").addEventListener("click", () => showProject(activeIndex + 1));
-  viewer.addEventListener("click", (event) => {
-    if (event.target === viewer) viewer.close();
-  });
-  viewer.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") showProject(activeIndex - 1);
-    if (event.key === "ArrowRight") showProject(activeIndex + 1);
-  });
-
+  async function closeViewer() {
+    if (!viewer.classList.contains("shown")) return;
+    viewer.classList.remove("shown");
+    await Promise.allSettled(viewer.getAnimations({subtree:true}).map(a=>a.finished));
+    viewer.close();
+    for (const card of grid.children) card.sync();
+    opener.querySelector('a[tabindex="0"]').focus({preventScroll:true});
+  }
+  viewer.oncancel = e => { e.preventDefault(); closeViewer(); };
+  viewer.onclick = e => { if (e.target===viewer) closeViewer(); };
+  viewer.querySelector(".viewer-close").onclick=closeViewer;
+  viewer.querySelector(".viewer-prev").onclick=()=>showProject(activeIndex-1);
+  viewer.querySelector(".viewer-next").onclick=()=>showProject(activeIndex+1);
+  viewer.onkeydown = e => {
+    if (!["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    if (gallery.classList.contains("multi") && !e.target.closest(".viewer-arrow")) gallery.onkeydown(e);
+    else showProject(activeIndex+(e.key==="ArrowLeft"?-1:1));
+  };
   render();
 }
