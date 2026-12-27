@@ -221,7 +221,7 @@ h1 {
 
 .project-card:hover .project-meta { opacity: 1; }
 .project-title { display: block; color: var(--gray); font-size: 13px; font-weight: 400; text-shadow: 0 1px 5px #000; }
-.project-category { display: block; margin-top: 3px; color: #a4a4a4; font-size: 10px; font-weight: 200; text-transform: uppercase; text-shadow: 0 1px 5px #000; }
+.project-category { display: block; margin-top: 3px; color: #a4a4a4; font-size: 10px; font-weight: 200; text-shadow: 0 1px 5px #000; }
 .project-index { color: var(--gray); font-size: 10px; text-shadow: 0 1px 5px #000; }
 
 .empty-state {
@@ -259,8 +259,8 @@ h1 {
 .project-viewer::backdrop { background: rgb(0 0 0 / 88%); backdrop-filter: blur(7px); }
 .project-viewer figure { display: grid; place-items: center; margin: 0; }
 .project-viewer img { display: block; max-width: min(72vh, 78vw); max-height: 72vh; object-fit: contain; }
-.project-viewer figcaption { display: flex; justify-content: space-between; width: min(100%, 720px); gap: 18px; padding-top: 16px; font-size: 12px; }
-.project-viewer figcaption span:last-child { color: var(--muted); text-transform: uppercase; }
+.project-viewer figcaption { display: flex; flex-direction: column; width: min(100%, 720px); gap: 4px; padding-top: 16px; font-size: 12px; }
+.project-viewer figcaption span:last-child { color: var(--muted); }
 .viewer-close, .viewer-arrow {
   position: absolute;
   display: grid;
@@ -464,7 +464,7 @@ html { scrollbar-gutter: stable; }
   .project-viewer { padding: 58px 8px 12px; }
   .viewer-arrow, .viewer-arrow:hover { top: 7px; transform: none; }
   .viewer-next { right: auto; left: 60px; }
-  .project-viewer figcaption { font-size: 10px; gap: 8px; }
+  .project-viewer figcaption { font-size: 10px; }
   .multi .project-meta { padding-inline: 6px; gap: 4px; }
   .project-title { overflow-wrap: anywhere; }
 }

@@ -1,12 +1,14 @@
 const projects = [
+  { title: "Medusa", artist: "Oneheart & Juno & Baby Jane", status: "alternative", image: "medusa.jpg", kind: "Cover artwork", filters: ["covers"] },
+  { title: "ICEMAN", artist: "Drake", status: "alternative", image: "work-11.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Лужники 2026", artist: "Ваня Дмитриенко", slides: ["luzhniki-1","luzhniki-2","luzhniki-3","luzhniki-4"], kind: "Merch design", filters: ["merch"] },
   { title: "Лужники", artist: "Ваня Дмитриенко", slides: ["poster"], kind: "Poster", filters: ["posters"] },
   { title: "Take You", artist: "Ostaprod", slides: ["take-you"], kind: "Cover artwork", filters: ["covers"] },
   { title: "Unused", artist: "Yanix", slides: ["yanix-1","yanix-2","yanix-3"], kind: "Merch design", filters: ["merch"] },
   { title: "След", artist: "Ваня Дмитриенко", slides: ["sled"], kind: "Merch design", filters: ["merch"] },
-  { title: "Arman Tsarukyan", artist: "Unofficial", slides: ["arman"], kind: "Merch design", filters: ["merch"] },
-  { title: "Unofficial", artist: "Merch design", slides: ["unofficial"], kind: "Merch design", filters: ["merch"] },
-  { title: "Lamanche Payments", artist: "Merch design", slides: ["lamanche"], kind: "Merch design", filters: ["merch"] },
+  { title: "Arman Tsarukyan", status: "unofficial", slides: ["arman"], kind: "Merch design", filters: ["merch"] },
+  { title: "Mr. Who", status: "unofficial", slides: ["unofficial"], kind: "Merch design", filters: ["merch"] },
+  { title: "Lamanche Payments", slides: ["lamanche"], kind: "Merch design", filters: ["merch"] },
   { title: "Недоступна", artist: "Ваня Дмитриенко", image: "work-01.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "DND", artist: "Lameek", image: "work-02.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Лето", artist: "Забей Лерочка", image: "work-03.jpg", kind: "Cover artwork", filters: ["covers"] },
@@ -17,7 +19,6 @@ const projects = [
   { title: "Need", artist: "Ostaprod", image: "work-08.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Дождь", artist: "Ваня Дмитриенко", image: "work-09.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Back Door", artist: "Heart Wave", image: "work-10.jpg", kind: "Cover artwork", filters: ["covers"] },
-  { title: "Iceman", artist: "Drake", image: "work-11.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Цветаева", artist: "Ваня Дмитриенко", image: "work-12.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Not My Thing", artist: "Ostaprod", image: "work-13.jpg", kind: "Cover artwork", filters: ["covers"] },
   { title: "Далеко", artist: "Молодой Бокал", image: "work-14.jpg", kind: "Cover artwork", filters: ["covers"] },
@@ -33,7 +34,7 @@ if (grid) {
   const viewer = document.querySelector("#project-viewer");
   const gallery = document.querySelector("#viewer-gallery");
   const viewerTitle = document.querySelector("#viewer-title");
-  const viewerKind = document.querySelector("#viewer-kind");
+  const viewerSubtitle = document.querySelector("#viewer-subtitle");
   let visibleProjects = projects;
   let activeIndex = 0;
 
@@ -41,9 +42,15 @@ if (grid) {
   const positions = new Map();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
+  function projectTitle(project) {
+    return project.status ? `${project.title} (${project.status})` : project.title;
+  }
+
   function mount(host, project, index, modal = false) {
     const files = project.slides?.map(name => name + ".jpg") || [project.image];
-    const label = project.title + " · " + project.artist;
+    const title = projectTitle(project);
+    const subtitle = project.artist || project.kind;
+    const label = title + " · " + subtitle;
     const multi = files.length > 1;
     host.innerHTML = `
       <div class="strip">
@@ -53,7 +60,7 @@ if (grid) {
           </a>`).join("")}
       </div>
       ${modal ? "" : `<div class="project-meta">
-        <span><span class="project-title">${project.title}</span><span class="project-category">${project.artist}</span></span>
+        <span><span class="project-title">${title}</span><span class="project-category">${subtitle}</span></span>
         <span class="project-index">${String(index+1).padStart(2,"0")}</span>
       </div>`}
       ${multi ? `<button class="step back" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg></button>
@@ -123,8 +130,8 @@ if (grid) {
     activeIndex=(index+visibleProjects.length)%visibleProjects.length;
     const project=visibleProjects[activeIndex];
     mount(gallery,project,activeIndex,true);
-    viewerTitle.textContent=project.artist+" — "+project.title;
-    viewerKind.textContent=project.kind;
+    viewerTitle.textContent = projectTitle(project);
+    viewerSubtitle.textContent = project.artist || project.kind;
   }
 
   filterButtons.forEach((button) => {
